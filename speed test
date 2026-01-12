@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Typing Speed Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #4cc9f0;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4ade80;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --gray: #6b7280;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: var(--light);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(to right, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a5b4fc;
+            margin-bottom: 30px;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-box {
+            text-align: center;
+            flex: 1;
+            padding: 0 15px;
+        }
+
+        .stat-box:not(:last-child) {
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .wpm {
+            color: var(--accent);
+        }
+
+        .accuracy {
+            color: var(--success);
+        }
+
+        .time {
+            color: var(--warning);
+        }
+
+        .errors {
+            color: var(--danger);
+        }
+
+        .test-container {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .text-display {
+            font-size: 1.5rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 180px;
+        }
+
+        .text-display span {
+            transition: all 0.1s;
+        }
+
+        .correct {
+            color: var(--success);
+        }
+
+        .incorrect {
+            color: var(--danger);
+            text-decoration: underline;
+        }
+
+        .current {
+            background-color: rgba(76, 201, 240, 0.2);
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+
+        .upcoming {
+            color: #94a3b8;
+        }
+
+        .typed {
+            color: #cbd5e1;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        #typing-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.2rem;
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        #typing-input:focus {
+            border-color: var(--primary);
+        }
+
+        #typing-input::placeholder {
+            color: #64748b;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            flex: 1;
+            margin-right: 15px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(67, 97, 238, 0.3);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-3px);
+        }
+
+        .difficulty-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .difficulty-btn {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            text-align: center;
+        }
+
+        .difficulty-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .difficulty-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .results {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            display: none;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        .results h3 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        .result-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .result-stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .result-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+
+        .result-label {
+            font-size: 1rem;
+            color: #cbd5e1;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .progress-container {
+            margin-top: 30px;
+            width: 100%;
+        }
+
+        .progress-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            border-radius: 6px;
+            width: 0%;
+            transition: width 1s ease;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        .instructions {
+            background: rgba(30, 41, 59, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .instructions h3 {
+            color: var(--accent);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+            color: #cbd5e1;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-container, .result-stats {
+                flex-wrap: wrap;
+            }
+            
+            .stat-box {
+                flex: 0 0 50%;
+                margin-bottom: 20px;
+                border-right: none !important;
+            }
+            
+            .text-display {
+                font-size: 1.3rem;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .btn-primary {
+                margin-right: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stat-box {
+                flex: 0 0 100%;
+            }
+            
+            .text-display {
+                font-size: 1.1rem;
+            }
+            
+            .test-container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-keyboard"></i> Typing Speed Test</h1>
+            <p class="subtitle">Test your typing speed and accuracy with this free online typing test</p>
+        </header>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> How to Use</h3>
+            <ul>
+                <li>Click on the text box below to start the test</li>
+                <li>Type the highlighted text as quickly and accurately as possible</li>
+                <li>Your speed (WPM), accuracy, and errors will be calculated in real-time</li>
+                <li>Choose different difficulty levels for more challenge</li>
+            </ul>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-box">
+                <div class="stat-value wpm" id="wpm">0</div>
+                <div class="stat-label">Words Per Minute</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value accuracy" id="accuracy">100%</div>
+                <div class="stat-label">Accuracy</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value time" id="time">60s</div>
+                <div class="stat-label">Time Remaining</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value errors" id="errors">0</div>
+                <div class="stat-label">Errors</div>
+            </div>
+        </div>
+        
+        <div class="difficulty-selector">
+            <div class="difficulty-btn active" data-difficulty="easy">Easy</div>
+            <div class="difficulty-btn" data-difficulty="medium">Medium</div>
+            <div class="difficulty-btn" data-difficulty="hard">Hard</div>
+        </div>
+        
+        <div class="test-container">
+            <div class="text-display" id="text-display">
+                <!-- Text will be inserted here by JavaScript -->
+            </div>
+            
+            <div class="input-container">
+                <input type="text" id="typing-input" placeholder="Click here or start typing to begin the test..." autocomplete="off">
+            </div>
+            
+            <div class="buttons">
+                <button class="btn btn-primary" id="start-btn">
+                    <i class="fas fa-play"></i> Start Test
+                </button>
+                <button class="btn btn-secondary" id="reset-btn">
+                    <i class="fas fa-redo"></i> Reset Test
+                </button>
+            </div>
+        </div>
+        
+        <div class="results" id="results">
+            <h3><i class="fas fa-trophy"></i> Test Results</h3>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-value" id="final-wpm">0</div>
+                    <div class="result-label">WPM</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value" id="final-accuracy">100%</div>
+                    <div class="result-label">Accuracy</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-value" id="final-errors">0</div>
+                    <div class="result-label">Errors</div>
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div class="progress-title">
+                    <span>Your Progress</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Typing Speed Test &copy; <span id="current-year">2023</span> | Improve your typing skills with regular practice!</p>
+            <p>Words per minute (WPM) is calculated based on 5 characters = 1 word</p>
+        </footer>
+    </div>
+
+    <script>
+        // Sample texts for different difficulty levels
+        const sampleTexts = {
+            easy: [
+                "The quick brown fox jumps over the lazy dog. This sentence contains all letters of the alphabet.",
+                "Practice makes perfect when it comes to typing. Regular tests will help you improve speed.",
+                "Coding is fun and learning to type faster makes it even more enjoyable for all programmers.",
+                "Typing tests are useful for everyone from students to professionals working on computers daily.",
+                "The sun shines bright on this beautiful day while birds chirp happily in the nearby trees."
+            ],
+            medium: [
+                "JavaScript is a versatile programming language that powers interactive websites and web applications across the modern internet ecosystem.",
+                "Responsive web design ensures that websites look great on all devices from desktop computers to mobile phones and tablets.",
+                "The development of artificial intelligence has accelerated rapidly in recent years with machine learning algorithms.",
+                "Cloud computing allows businesses to scale their operations efficiently without investing in physical hardware infrastructure.",
+                "Cybersecurity has become increasingly important as more sensitive data is stored and transferred digitally."
+            ],
+            hard: [
+                "The philosophical conundrum of determinism versus free will has perplexed thinkers for centuries, from ancient Greek philosophers to contemporary neuroscientists examining brain activity through functional magnetic resonance imaging.",
+                "Quantum entanglement, a phenomenon where particles become interconnected such that the state of one instantly influences the other regardless of distance, challenges our classical understanding of physics and information transmission.",
+                "Epistemological frameworks fundamentally shape our interpretation of empirical data, with positivist and constructivist paradigms offering divergent methodological approaches to scientific inquiry and knowledge validation.",
+                "Cryptographic protocols utilizing elliptic curve cryptography provide enhanced security for blockchain implementations, enabling decentralized consensus mechanisms without requiring trusted third-party intermediaries."
+            ]
+        };
+
+        // DOM Elements
+        const textDisplay = document.getElementById('text-display');
+        const typingInput = document.getElementById('typing-input');
+        const startBtn = document.getElementById('start-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const difficultyBtns = document.querySelectorAll('.difficulty-btn');
+        const resultsDiv = document.getElementById('results');
+        
+        // Stat elements
+        const wpmElement = document.getElementById('wpm');
+        const accuracyElement = document.getElementById('accuracy');
+        const timeElement = document.getElementById('time');
+        const errorsElement = document.getElementById('errors');
+        
+        // Result elements
+        const finalWpmElement = document.getElementById('final-wpm');
+        const finalAccuracyElement = document.getElementById('final-accuracy');
+        const finalErrorsElement = document.getElementById('final-errors');
+        const progressFill = document.getElementById('progress-fill');
+        const progressPercent = document.getElementById('progress-percent');
+        
+        // Variables
+        let currentText = '';
+        let currentCharIndex = 0;
+        let errors = 0;
+        let startTime, endTime;
+        let timerInterval;
+        let timeLeft = 60;
+        let isTestRunning = false;
+        let currentDifficulty = 'easy';
+        let typedCharacters = 0;
+        let correctCharacters = 0;
+        
+        // Initialize
+        function init() {
+            // Set current year in footer
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+            
+            // Load easy text by default
+            loadText('easy');
+            
+            // Set up event listeners
+            typingInput.addEventListener('input', handleTyping);
+            typingInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && isTestRunning) {
+                    // Prevent backspace from moving to previous character
+                    e.preventDefault();
+                }
+            });
+            
+            startBtn.addEventListener('click', startTest);
+            resetBtn.addEventListener('click', resetTest);
+            
+            // Difficulty buttons
+            difficultyBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (isTestRunning) return;
+                    
+                    // Update active button
+                    difficultyBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    // Change difficulty
+                    currentDifficulty = btn.dataset.difficulty;
+                    loadText(currentDifficulty);
+                });
+            });
+            
+            // Focus on input when clicking anywhere on test container
+            document.querySelector('.test-container').addEventListener('click', () => {
+                if (!isTestRunning) {
+                    typingInput.focus();
+                }
+            });
+        }
+        
+        // Load text for selected difficulty
+        function loadText(difficulty) {
+            const texts = sampleTexts[difficulty];
+            const randomIndex = Math.floor(Math.random() * texts.length);
+            currentText = texts[randomIndex];
+            currentCharIndex = 0;
+            errors = 0;
+            typedCharacters = 0;
+            correctCharacters = 0;
+            
+            // Display the text with formatting
+            displayText();
+            
+            // Reset input
+            typingInput.value = '';
+            typingInput.disabled = false;
+            
+            // Reset stats
+            updateStats();
+            
+            // Hide results
+            resultsDiv.classList.remove('show');
+        }
+        
+        // Display text with formatting
+        function displayText() {
+            let html = '';
+            
+            for (let i = 0; i < currentText.length; i++) {
+                let char = currentText[i];
+                let charClass = 'upcoming';
+                
+                if (i < currentCharIndex) {
+                    charClass = 'typed';
+                } else if (i === currentCharIndex) {
+                    charClass = 'current';
+                }
+                
+                html += `<span class="${charClass}">${char}</span>`;
+            }
+            
+            textDisplay.innerHTML = html;
+            
+            // Scroll to current character
+            const currentCharElement = textDisplay.querySelector('.current');
+            if (currentCharElement) {
+                currentCharElement.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center',
+                    inline: 'center'
+                });
+            }
+        }
+        
+        // Handle typing input
+        function handleTyping(e) {
+            if (!isTestRunning && currentCharIndex === 0) {
+                startTest();
+            }
+            
+            if (!isTestRunning) return;
+            
+            const inputChar = typingInput.value;
+            
+            if (inputChar.length === 0) {
+                // Handle backspace
+                if (currentCharIndex > 0) {
+                    currentCharIndex--;
+                    typedCharacters--;
+                    
+                    // Update correct characters count
+                    const prevChar = currentText[currentCharIndex];
+                    const prevSpan = textDisplay.children[currentCharIndex];
+                    
+                    if (prevSpan.classList.contains('correct')) {
+                        correctCharacters--;
+                    } else if (prevSpan.classList.contains('incorrect')) {
+                        errors--;
+                    }
+                    
+                    // Reset the character to upcoming
+                    prevSpan.className = 'upcoming';
+                    
+                    // If there's a next character, set it as current
+                    if (currentCharIndex < currentText.length) {
+                        const nextSpan = textDisplay.children[currentCharIndex];
+                        nextSpan.className = 'current';
+                    }
+                    
+                    // Clear input
+                    typingInput.value = '';
+                }
+                return;
+            }
+            
+            // Get the current character
+            const currentChar = currentText[currentCharIndex];
+            const currentSpan = textDisplay.children[currentCharIndex];
+            
+            // Check if the typed character is correct
+            if (inputChar === currentChar) {
+                currentSpan.className = 'correct';
+                correctCharacters++;
+            } else {
+                currentSpan.className = 'incorrect';
+                errors++;
+            }
+            
+            typedCharacters++;
+            currentCharIndex++;
+            
+            // Clear input
+            typingInput.value = '';
+            
+            // Update the display
+            if (currentCharIndex < currentText.length) {
+                const nextSpan = textDisplay.children[currentCharIndex];
+                nextSpan.className = 'current';
+            }
+            
+            // Check if test is complete
+            if (currentCharIndex === currentText.length) {
+                finishTest();
+            }
+            
+            // Update stats
+            updateStats();
+        }
+        
+        // Start the test
+        function startTest() {
+            if (isTestRunning) return;
+            
+            isTestRunning = true;
+            startTime = new Date();
+            timeLeft = 60;
+            
+            // Start timer
+            timerInterval = setInterval(updateTimer, 1000);
+            
+            // Update UI
+            startBtn.innerHTML = '<i class="fas fa-pause"></i> Pause Test';
+            startBtn.removeEventListener('click', startTest);
+            startBtn.addEventListener('click', pauseTest);
+            typingInput.disabled = false;
+            typingInput.focus();
+            
+            // Disable difficulty buttons during test
+            difficultyBtns.forEach(btn => {
+                btn.style.opacity = '0.5';
+                btn.style.cursor = 'not-allowed';
+            });
+        }
+        
+        // Pause the test
+        function pauseTest() {
+            if (!isTestRunning) return;
+            
+            isTestRunning = false;
+            clearInterval(timerInterval);
+            
+            // Update UI
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Resume Test';
+            startBtn.removeEventListener('click', pauseTest);
+            startBtn.addEventListener('click', startTest);
+            typingInput.disabled = true;
+            
+            // Enable difficulty buttons
+            difficultyBtns.forEach(btn => {
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+            });
+        }
+        
+        // Update timer
+        function updateTimer() {
+            timeLeft--;
+            timeElement.textContent = `${timeLeft}s`;
+            
+            // Change color when time is running low
+            if (timeLeft <= 10) {
+                timeElement.style.color = 'var(--danger)';
+            }
+            
+            if (timeLeft <= 0) {
+                finishTest();
+            }
+            
+            // Update WPM
+            updateStats();
+        }
+        
+        // Update stats in real-time
+        function updateStats() {
+            if (!isTestRunning || !startTime) return;
+            
+            // Calculate time passed in minutes
+            const currentTime = new Date();
+            const timePassed = (currentTime - startTime) / 1000 / 60; // in minutes
+            
+            // Calculate WPM (words = characters / 5)
+            const wordsTyped = correctCharacters / 5;
+            const wpm = timePassed > 0 ? Math.round(wordsTyped / timePassed) : 0;
+            wpmElement.textContent = wpm;
+            
+            // Calculate accuracy
+            const accuracy = typedCharacters > 0 ? Math.round((correctCharacters / typedCharacters) * 100) : 100;
+            accuracyElement.textContent = `${accuracy}%`;
+            
+            // Update errors
+            errorsElement.textContent = errors;
+        }
+        
+        // Finish the test
+        function finishTest() {
+            isTestRunning = false;
+            clearInterval(timerInterval);
+            endTime = new Date();
+            
+            // Calculate final stats
+            const timePassed = (endTime - startTime) / 1000 / 60; // in minutes
+            const wordsTyped = correctCharacters / 5;
+            const finalWpm = timePassed > 0 ? Math.round(wordsTyped / timePassed) : 0;
+            const finalAccuracy = typedCharacters > 0 ? Math.round((correctCharacters / typedCharacters) * 100) : 100;
+            
+            // Update final result elements
+            finalWpmElement.textContent = finalWpm;
+            finalAccuracyElement.textContent = `${finalAccuracy}%`;
+            finalErrorsElement.textContent = errors;
+            
+            // Update progress bar based on WPM
+            const maxWpm = currentDifficulty === 'easy' ? 80 : currentDifficulty === 'medium' ? 60 : 40;
+            const progress = Math.min(100, Math.round((finalWpm / maxWpm) * 100));
+            progressFill.style.width = `${progress}%`;
+            progressPercent.textContent = `${progress}%`;
+            
+            // Show results
+            resultsDiv.classList.add('show');
+            
+            // Update UI
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Test';
+            startBtn.removeEventListener('click', pauseTest);
+            startBtn.addEventListener('click', startTest);
+            typingInput.disabled = true;
+            
+            // Enable difficulty buttons
+            difficultyBtns.forEach(btn => {
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+            });
+            
+            // Scroll to results
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Reset the test
+        function resetTest() {
+            // Clear timer
+            clearInterval(timerInterval);
+            isTestRunning = false;
+            
+            // Reset variables
+            currentCharIndex = 0;
+            errors = 0;
+            typedCharacters = 0;
+            correctCharacters = 0;
+            timeLeft = 60;
+            
+            // Reset UI
+            startBtn.innerHTML = '<i class="fas fa-play"></i> Start Test';
+            startBtn.removeEventListener('click', pauseTest);
+            startBtn.addEventListener('click', startTest);
+            typingInput.disabled = false;
+            typingInput.value = '';
+            timeElement.textContent = '60s';
+            timeElement.style.color = 'var(--warning)';
+            
+            // Enable difficulty buttons
+            difficultyBtns.forEach(btn => {
+                btn.style.opacity = '1';
+                btn.style.cursor = 'pointer';
+            });
+            
+            // Load new text for current difficulty
+            loadText(currentDifficulty);
+            
+            // Hide results
+            resultsDiv.classList.remove('show');
+            
+            // Focus on input
+            typingInput.focus();
+        }
+        
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
